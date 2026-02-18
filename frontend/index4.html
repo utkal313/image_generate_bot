@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopSmart - Search & Discover</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .tagline {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .search-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: #f5f5f5;
+            border-radius: 50px;
+            padding: 8px 20px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .search-wrapper:focus-within {
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .search-icon {
+            color: #667eea;
+            font-size: 20px;
+        }
+
+        #searchInput {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            padding: 10px;
+            outline: none;
+        }
+
+        .image-upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 50px;
+            padding: 10px 20px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+
+        .image-upload-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .camera-icon {
+            font-size: 18px;
+        }
+
+        #imageInput {
+            display: none;
+        }
+
+        .preview-container {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .preview-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px dashed #667eea;
+        }
+
+        .preview-image {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .preview-info {
+            flex: 1;
+        }
+
+        .preview-info p {
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .remove-btn {
+            background: #ff4757;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background: #ff3838;
+        }
+
+        .search-mode {
+            text-align: center;
+            margin-top: 15px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .search-mode span {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #e8eaf6;
+            border-radius: 15px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .results-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: none;
+        }
+
+        .results-container.active {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .results-header h2 {
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .results-count {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            color: #667eea;
+            min-height: 200px;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .product-info {
+            padding: 15px;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .product-price {
+            color: #667eea;
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .product-rating {
+            color: #ffa502;
+            font-size: 14px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .no-results-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .no-results h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .search-wrapper {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .image-upload-btn {
+                justify-content: center;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 15px;
+            }
+
+            .preview-wrapper {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛍️ ShopSmart</h1>
+
+        </header>
+
+        <div class="search-container">
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Search for products (e.g., shoes, laptop, dress...)"
+                >
+                <button id="textSearchBtn" class="image-upload-btn" style="padding:8px 14px;">Search</button>
+                <label for="imageInput" class="image-upload-btn">
+                    <span class="camera-icon">📷</span>
+                    <span>Image Search</span>
+                </label>
+                <input 
+                    type="file" 
+                    id="imageInput" 
+                    accept="image/*"
+                >
+            </div>
+
+            
+
+            <div class="preview-container" id="previewContainer">
+                <div class="preview-wrapper">
+                    <img id="previewImage" class="preview-image" alt="Preview">
+                    <div class="preview-info">
+                        <p><strong>Searching by image:</strong></p>
+                        <p id="imageName"></p>
+                    </div>
+                    <button class="remove-btn" onclick="removeImage()">Remove</button>
+                </div>
+            </div>
+
+            <div class="search-mode" id="searchMode"></div>
+        </div>
+
+        <div class="results-container" id="resultsContainer">
+            <div class="results-header">
+                <h2>Search Results</h2>
+                <span class="results-count" id="resultsCount">0 products found</span>
+            </div>
+            <div class="products-grid" id="productsGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_ENDPOINT = 'http://localhost:8000/search-similar-images';
+        const TEXT_API_ENDPOINT = 'http://localhost:8000/search-by-text';
+        const searchInput = document.getElementById('searchInput');
+        const imageInput = document.getElementById('imageInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const imageName = document.getElementById('imageName');
+        const searchMode = document.getElementById('searchMode');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const productsGrid = document.getElementById('productsGrid');
+        const resultsCount = document.getElementById('resultsCount');
+        // backend URL is internal; keep API_ENDPOINT above
+        const testBackendBtn = document.getElementById('testBackendBtn');
+        let debugPanel = null;
+
+        // Sample product data
+        const sampleProducts = [
+            { name: 'Running Shoes', price: 89.99, icon: '👟', rating: '⭐⭐⭐⭐⭐' },
+            { name: 'Laptop Pro', price: 1299.99, icon: '💻', rating: '⭐⭐⭐⭐' },
+            { name: 'Wireless Headphones', price: 149.99, icon: '🎧', rating: '⭐⭐⭐⭐⭐' },
+            { name: 'Smart Watch', price: 299.99, icon: '⌚', rating: '⭐⭐⭐⭐' },
+            { name: 'Camera DSLR', price: 899.99, icon: '📷', rating: '⭐⭐⭐⭐⭐' },
+            { name: 'Summer Dress', price: 59.99, icon: '👗', rating: '⭐⭐⭐⭐' },
+            { name: 'Backpack', price: 49.99, icon: '🎒', rating: '⭐⭐⭐⭐⭐' },
+            { name: 'Sunglasses', price: 129.99, icon: '🕶️', rating: '⭐⭐⭐⭐' },
+        ];
+
+        let currentSearchMode = 'text';
+
+        // Text search — trigger only on Enter key or Search button click
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const query = searchInput.value.trim();
+                if (query) {
+                    currentSearchMode = 'text';
+                    updateSearchMode();
+                    performTextSearch(query);
+                } else {
+                    hideResults();
+                }
+            }
+        });
+
+        document.getElementById('textSearchBtn').addEventListener('click', () => {
+            const query = searchInput.value.trim();
+            if (query) {
+                currentSearchMode = 'text';
+                updateSearchMode();
+                performTextSearch(query);
+            } else {
+                hideResults();
+            }
+        });
+
+        // Image search
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    previewImage.src = event.target.result;
+                    imageName.textContent = file.name;
+                    previewContainer.style.display = 'block';
+                    currentSearchMode = 'image';
+                    updateSearchMode();
+                    searchInput.value = '';
+                    // Send the actual file to backend for vector search
+                    performImageSearch(file);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // debug panel not used in production
+
+        function removeImage() {
+            imageInput.value = '';
+            previewContainer.style.display = 'none';
+            currentSearchMode = 'text';
+            searchMode.innerHTML = '';
+            hideResults();
+        }
+
+        function updateSearchMode() {
+            if (currentSearchMode === 'image') {
+                searchMode.innerHTML = '<span>🔍 Searching by Image</span>';
+            } else {
+                searchMode.innerHTML = '<span>🔍 Searching by Text</span>';
+            }
+        }
+
+        function performSearch(query) {
+            // Simulate search - filter products based on query
+            const filteredProducts = sampleProducts.filter(product => 
+                product.name.toLowerCase().includes(query.toLowerCase())
+            );
+            displayResults(filteredProducts);
+        }
+
+        async function performImageSearch(file) {
+            // Show loading state
+            resultsContainer.classList.add('active');
+            resultsCount.textContent = `Searching for similar images...`;
+            productsGrid.innerHTML = `<div class="no-results" style="grid-column: 1 / -1;">\n                <div class="no-results-icon">⏳</div>\n                <h3>Searching...</h3>\n                <p>Uploading image and finding similar products.</p>\n            </div>`;
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const endpoint = API_ENDPOINT;
+                const resp = await fetch(endpoint, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const contentType = resp.headers.get('content-type') || '';
+                let data = null;
+                if (!resp.ok) {
+                    let errText = await resp.text();
+                    if (debugPanel) debugPanel.textContent = `Server responded ${resp.status}: ${errText}`;
+                    throw new Error(errText || 'Search request failed');
+                }
+
+                if (contentType.includes('application/json')) {
+                    data = await resp.json();
+                } else {
+                    const text = await resp.text();
+                    if (debugPanel) debugPanel.textContent = `Unexpected response content-type: ${contentType}\n${text}`;
+                    throw new Error('Unexpected response from server');
+                }
+                const similar = (data.search_results && data.search_results.similar_images) || [];
+
+                if (similar.length === 0) {
+                    productsGrid.innerHTML = `
+                        <div class="no-results" style="grid-column: 1 / -1;">
+                            <div class="no-results-icon">😕</div>
+                            <h3>No similar images found</h3>
+                            <p>Try a different image or upload a clearer photo.</p>
+                        </div>
+                    `;
+                    resultsCount.textContent = `0 products found`;
+                    return;
+                }
+
+                // Map similar images to product-like cards
+                const products = similar.map(item => ({
+                    name: item.image_name || 'Image',
+                    price: (Math.random() * 200 + 20).toFixed(2),
+                    icon: null,
+                    image_url: item.image_url || '',
+                    score: (item.llm_relevance_score || item.similarity_score || 0).toFixed(2),
+                    reasoning: item.llm_reasoning || ''
+                }));
+
+                // Render results: only images (no extra metadata)
+                resultsCount.textContent = `${products.length} products found`;
+                productsGrid.innerHTML = products.map(product => `
+                    <div class="product-card">
+                        <div class="product-image">
+                            ${product.image_url ? `<img src="${product.image_url}" alt="${product.name}" loading="lazy" width="400" height="200">` : product.icon}
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (err) {
+                console.error('Image search error', err);
+                productsGrid.innerHTML = `
+                    <div class="no-results" style="grid-column: 1 / -1;">
+                        <div class="no-results-icon">⚠️</div>
+                        <h3>Search failed</h3>
+                        <p>${err.message}</p>
+                    </div>
+                `;
+                resultsCount.textContent = `0 products found`;
+            }
+        }
+
+        // Text-based vector search using backend endpoint
+        async function performTextSearch(query, top_k = 5) {
+            resultsContainer.classList.add('active');
+            resultsCount.textContent = `Searching for "${query}"...`;
+            productsGrid.innerHTML = `<div class="no-results" style="grid-column: 1 / -1;">
+                <div class="no-results-icon">⏳</div>
+                <h3>Searching...</h3>
+                <p>Finding similar images for "${query}".</p>
+            </div>`;
+
+            try {
+                const endpoint = `${TEXT_API_ENDPOINT}/${encodeURIComponent(query)}?top_k=${top_k}`;
+                const resp = await fetch(endpoint, { method: 'GET' });
+
+                if (!resp.ok) {
+                    const errText = await resp.text();
+                    throw new Error(errText || 'Search request failed');
+                }
+
+                const data = await resp.json();
+                const similar = data.similar_images || data.search_results?.similar_images || [];
+
+                if (similar.length === 0) {
+                    productsGrid.innerHTML = `
+                        <div class="no-results" style="grid-column: 1 / -1;">
+                            <div class="no-results-icon">😕</div>
+                            <h3>No similar images found</h3>
+                            <p>Try a different keyword.</p>
+                        </div>
+                    `;
+                    resultsCount.textContent = `0 products found`;
+                    return;
+                }
+
+                const products = similar.map(item => ({
+                    name: item.image_name || 'Image',
+                    image_url: item.image_url || '',
+                    score: (item.similarity_score || 0).toFixed(2),
+                    summary: item.summary || ''
+                }));
+
+                resultsCount.textContent = `${products.length} products found`;
+                productsGrid.innerHTML = products.map(product => `
+                    <div class="product-card">
+                        <div class="product-image">
+                            ${product.image_url ? `<img src="${product.image_url}" alt="${product.name}" loading="lazy" width="400" height="200">` : '🖼️'}
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (err) {
+                console.error('Text search error', err);
+                productsGrid.innerHTML = `
+                    <div class="no-results" style="grid-column: 1 / -1;">
+                        <div class="no-results-icon">⚠️</div>
+                        <h3>Search failed</h3>
+                        <p>${err.message}</p>
+                    </div>
+                `;
+                resultsCount.textContent = `0 products found`;
+            }
+        }
+
+        function displayResults(products) {
+            resultsContainer.classList.add('active');
+            resultsCount.textContent = `${products.length} products found`;
+            
+            if (products.length === 0) {
+                productsGrid.innerHTML = `
+                    <div class="no-results" style="grid-column: 1 / -1;">
+                        <div class="no-results-icon">😕</div>
+                        <h3>No products found</h3>
+                        <p>Try searching with different keywords or upload an image</p>
+                    </div>
+                `;
+            } else {
+                productsGrid.innerHTML = products.map(product => `
+                    <div class="product-card">
+                        <div class="product-image">${product.icon}</div>
+                        <div class="product-info">
+                            <div class="product-name">${product.name}</div>
+                            <div class="product-price">$${product.price}</div>
+                            <div class="product-rating">${product.rating}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function hideResults() {
+            resultsContainer.classList.remove('active');
+            searchMode.innerHTML = '';
+        }
+
+        // Show initial products on page load
+        window.addEventListener('load', () => {
+            displayResults(sampleProducts);
+        });
+    </script>
+</body>
+</html>
